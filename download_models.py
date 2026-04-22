@@ -8,7 +8,11 @@ Wan2.2 I2V Model Downloader
 """
 import os
 import sys
+import logging
 from huggingface_hub import snapshot_download
+
+# 配置日志
+logging.basicConfig(level=logging.INFO, format='%(message)s')
 
 # 模型列表 (ID -> 本地目录)
 MODELS = {
@@ -27,10 +31,10 @@ MODELS = {
 
 def download_model(repo_id: str, local_dir: str):
     """下载单个模型"""
-    print(f"\n{'='*60}")
-    print(f"Downloading: {repo_id}")
-    print(f"Destination: {local_dir}")
-    print(f"{'='*60}\n")
+    logging.info(f"\n{'='*60}")
+    logging.info(f"Downloading: {repo_id}")
+    logging.info(f"Destination: {local_dir}")
+    logging.info(f"{'='*60}\n")
     
     try:
         local_path = snapshot_download(
@@ -39,17 +43,17 @@ def download_model(repo_id: str, local_dir: str):
             local_dir_use_symlinks=False,
             resume_download=True,
         )
-        print(f"✓ Downloaded to: {local_path}")
+        logging.info(f"✓ Downloaded to: {local_path}")
         return True
     except Exception as e:
-        print(f"✗ Error: {e}")
+        logging.info(f"✗ Error: {e}")
         return False
 
 def main():
     os.chdir(os.path.dirname(os.path.abspath(__file__)))
     
-    print("\n🚀 Wan2.2 I2V Model Downloader")
-    print("=" * 60)
+    logging.info("\n🚀 Wan2.2 I2V Model Downloader")
+    logging.info("=" * 60)
     
     total = len(MODELS)
     success = 0
@@ -58,15 +62,15 @@ def main():
         if download_model(repo_id, local_dir):
             success += 1
     
-    print(f"\n{'='*60}")
-    print(f"Download complete: {success}/{total} models")
-    print("=" * 60)
+    logging.info(f"\n{'='*60}")
+    logging.info(f"Download complete: {success}/{total} models")
+    logging.info("=" * 60)
     
     if success == total:
-        print("\n✅ All models downloaded successfully!")
+        logging.info("\n✅ All models downloaded successfully!")
     else:
-        print(f"\n⚠️  {total - success} models failed to download.")
-        print("Please check network and try again.")
+        logging.info(f"\n⚠️  {total - success} models failed to download.")
+        logging.info("Please check network and try again.")
         sys.exit(1)
 
 if __name__ == "__main__":

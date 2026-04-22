@@ -44,18 +44,19 @@
 | **异步任务** | Celery + Redis (暂用同步 API，后续扩展) |
 | **模型管理** | 本地 `models/` 目录 + Git LFS (可选) |
 
-## 5. 研发进度表
+## 3. 研发进度表 (Roadmap)
 
-### Phase 1: 基础推理 (当前)
-- [ ] **模型下载**: 下载 Wan2.2 I2V 完整权重 (Transformer + CLIP + VAE + T5)
-- [ ] **核心代码**: 编写 `src/models/wan_i2v_pipeline.py` (纯 Diffusers 推理)
+### Phase 1: 基础推理 ✅
+- [x] **模型下载**: 下载 Wan2.2 I2V 完整权重 (Transformer + CLIP + VAE + T5)
+- [x] **核心代码**: 编写 `src/models/wan_i2v_pipeline.py` (纯 Diffusers 推理)
+- [x] **核心代码**: 编写 `src/models/wan_t2v_pipeline.py` (文生视频支持)
 - [ ] **单元测试**: 编写 `tests/test_i2v_pipeline.py` (小尺寸验证)
 - [ ] **内存优化**: H200 144GB 足够，需确保 FP16 + 显存优化
 
-### Phase 2: API 服务
-- [ ] **API 设计**: 定义 `POST /generate/i2v` 和 `POST /generate/t2v`
-- [ ] **服务实现**: `src/api/app.py` (FastAPI 路由)
-- [ ] **状态管理**: 添加任务 ID、进度回调机制
+### Phase 2: API 服务 ✅
+- [x] **API 设计**: 定义 `POST /generate/i2v` 和 `POST /generate/t2v`
+- [x] **服务实现**: `src/api/app.py` (FastAPI 路由)
+- [x] **状态管理**: 添加任务 ID、进度回调机制
 - [ ] **文件管理**: 输入图/输出视频的存储与 URL 返回
 
 ### Phase 3: Agent 集成

@@ -1,0 +1,30 @@
+# Agent Video Generation Platform - Requirements
+# ==============================================
+# 运行环境: Python 3.10, CUDA 12.1+
+
+# 深度学习
+torch>=2.4.0
+torchvision>=0.19.0
+torchaudio>=2.4.0
+diffusers>=0.30.0
+transformers>=4.45.0
+accelerate>=0.34.0
+
+# API 服务
+fastapi>=0.115.0
+uvicorn>=0.32.0
+pydantic>=2.9.0
+python-multipart>=0.0.12
+
+# 图像/视频处理
+imageio>=2.36.0
+imageio-ffmpeg>=0.5.0
+pillow>=11.0.0
+numpy>=2.0.0
+
+# HuggingFace
+huggingface_hub>=0.26.0
+
+# 其他
+scipy>=1.14.0
+safetensors>=0.5.0
