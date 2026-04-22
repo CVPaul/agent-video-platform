@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.pyc
+*.egg-info/
+*.egg
+dist/
+build/
+.venv/
+
+# 大文件 - 模型权重
+models/
+*.bin
+*.safetensors
+
+# 日志
+logs/
+*.log
+
+# 系统
+.DS_Store
+*.swp
+*~
+
+# 环境
+.env
