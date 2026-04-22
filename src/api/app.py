@@ -81,7 +81,7 @@ class T2VResponse(BaseModel):
 
 
 # 任务状态存储
-task_status: dict = {}
+task_state: dict = {}
 
 
 # 创建 FastAPI 应用
@@ -107,7 +107,7 @@ async def generate_i2v_task(
 ):
     """后台生成视频的任务"""
     try:
-        task_status[task_id]["status"] = "processing"
+        task_state[task_id]["status"] = "processing"
         
         from src.models.wan_i2v_pipeline import WanI2VPipeline
         
@@ -134,16 +134,16 @@ async def generate_i2v_task(
         )
         
         if result.success:
-            task_status[task_id]["status"] = "completed"
-            task_status[task_id]["video_path"] = result.video_path
-            task_status[task_id]["params"] = result.params
+            task_state[task_id]["status"] = "completed"
+            task_state[task_id]["video_path"] = result.video_path
+            task_state[task_id]["params"] = result.params
         else:
-            task_status[task_id]["status"] = "failed"
-            task_status[task_id]["error"] = result.error
+            task_state[task_id]["status"] = "failed"
+            task_state[task_id]["error"] = result.error
             
     except Exception as e:
-        task_status[task_id]["status"] = "failed"
-        task_status[task_id]["error"] = str(e)
+        task_state[task_id]["status"] = "failed"
+        task_state[task_id]["error"] = str(e)
 
 
 async def generate_t2v_task(
@@ -159,7 +159,7 @@ async def generate_t2v_task(
 ):
     """后台生成视频的任务"""
     try:
-        task_status[task_id]["status"] = "processing"
+        task_state[task_id]["status"] = "processing"
         
         from src.models.wan_t2v_pipeline import WanT2VPipeline
         
@@ -179,16 +179,16 @@ async def generate_t2v_task(
         )
         
         if result.success:
-            task_status[task_id]["status"] = "completed"
-            task_status[task_id]["video_path"] = result.video_path
-            task_status[task_id]["params"] = result.params
+            task_state[task_id]["status"] = "completed"
+            task_state[task_id]["video_path"] = result.video_path
+            task_state[task_id]["params"] = result.params
         else:
-            task_status[task_id]["status"] = "failed"
-            task_status[task_id]["error"] = result.error
+            task_state[task_id]["status"] = "failed"
+            task_state[task_id]["error"] = result.error
             
     except Exception as e:
-        task_status[task_id]["status"] = "failed"
-        task_status[task_id]["error"] = str(e)
+        task_state[task_id]["status"] = "failed"
+        task_state[task_id]["error"] = str(e)
 
 
 # API 路由
@@ -221,7 +221,7 @@ async def generate_i2v(
         f.write(content)
     
     # 记录任务状态
-    task_status[task_id] = {
+    task_state[task_id] = {
         "status": "queued",
         "video_path": None,
         "error": None,
@@ -277,7 +277,7 @@ async def generate_t2v(
     task_id = str(uuid.uuid4())
     
     # 记录任务状态
-    task_status[task_id] = {
+    task_state[task_id] = {
         "status": "queued",
         "video_path": None,
         "error": None,
@@ -312,12 +312,12 @@ async def generate_t2v(
 
 
 @app.get("/task/{task_id}", response_model=I2VResponse)
-async def get_task_status(task_id: str):
+async def get_task_state(task_id: str):
     """查询任务状态"""
-    if task_id not in task_status:
+    if task_id not in task_state:
         raise HTTPException(status_code=404, detail="Task not found")
     
-    status_data = task_status[task_id]
+    status_data = task_state[task_id]
     
     if status_data["status"] == "completed":
         return I2VResponse(
@@ -343,10 +343,10 @@ async def get_task_status(task_id: str):
 @app.get("/video/{task_id}")
 async def get_video(task_id: str):
     """获取生成的视频文件"""
-    if task_id not in task_status:
+    if task_id not in task_state:
         raise HTTPException(status_code=404, detail="Task not found")
     
-    video_path = task_status[task_id].get("video_path")
+    video_path = task_state[task_id].get("video_path")
     if not video_path or not os.path.exists(video_path):
         raise HTTPException(status_code=404, detail="Video not found")
     
@@ -361,23 +361,23 @@ async def health_check():
         "gpu": torch.cuda.is_available(),
         "device": torch.cuda.get_device_name(0) if torch.cuda.is_available() else "N/A",
         "gpu_memory": torch.cuda.get_device_properties(0).total_mem / (1024**3) if torch.cuda.is_available() else 0,
-        "models_loaded": any("loaded" in str(v) for v in task_status.values()),
+        "models_loaded": any("loaded" in str(v) for v in task_state.values()),
     }
 
 
-@app.get("/list/videos")
-async def list_videos():
+@app.get("/list/video")
+async def list_video():
     """列出所有生成的视频"""
-    videos = []
+    video_list = []
     for f in OUTPUT_DIR.glob("*.mp4"):
         stat = f.stat()
-        videos.append({
+        video_list.append({
             "filename": f.name,
             "path": str(f),
             "size": stat.st_size,
             "created": stat.st_ctime,
         })
-    return {"videos": videos}
+    return {"videos": video_list}
 
 
 # 启动入口
